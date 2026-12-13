@@ -2,11 +2,24 @@
 
 Design: 候補A「和紙ノート」 (日の記録 / カレンダー / 目の周りの痒み入力). メモ・グラフ・設定タブは同じ見た目で追加。
 
+公開先: https://aqtauros3.github.io/daily-log/ （`main` への push で GitHub Actions が自動デプロイ）
+
+## iPhone で使う
+
+1. Safari で上の URL を開く
+2. 共有ボタン →「ホーム画面に追加」
+3. ホーム画面のアイコンから起動する（全画面で開き、オフラインでも動く）
+
+記録はその端末のブラウザ（localStorage）にだけ保存され、サーバーには送られません。
+Safari のタブで使うと、7 日間開かないとデータが消されることがあるため、ホーム画面から使ってください。
+
+## 開発
+
 ```bash
 npm install
 npm run dev
 ```
 
-- Data is stored only in this browser's localStorage (`daily-log:records:v1`).
-- `?sample=1` shows the design's example data (2026-12-01…03) in memory without overwriting saved records.
-- `?view=day|calendar|itch|memo|graph|settings` and `?date=YYYY-MM-DD` open a screen directly.
+- `?sample=1` でデザインの例（2026-12-01…03）を表示（開発時のみ。本番ビルドには含まれない）
+- `?view=day|calendar|itch|memo|graph|settings` と `?date=YYYY-MM-DD` で画面を直接開ける
+- `npm run build && npx vite preview` で本番と同じ `/daily-log/` 配下を確認できる

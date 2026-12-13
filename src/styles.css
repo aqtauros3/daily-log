@@ -18,7 +18,11 @@
   --bar: #d9b8a9;
   --font-sans: 'Noto Sans JP', sans-serif;
   --font-serif: 'Shippori Mincho', serif;
+  /* Space above the header. The design's 56px includes a mock status bar;
+     on a real phone the status bar is the safe-area inset, so less is needed. */
+  --top-gap: 56px;
 }
+@media (max-width: 500px) { :root { --top-gap: 16px; } }
 
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; }
@@ -29,7 +33,10 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
-button { font: inherit; cursor: pointer; color: inherit; }
+button { font: inherit; cursor: pointer; color: inherit; -webkit-tap-highlight-color: transparent; }
+body { overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+/* iOS Safari zooms into any field under 16px on focus. */
+@media (pointer: coarse) { input, textarea, .textarea, .input { font-size: 16px !important; } }
 a { color: var(--link); }
 a:hover { color: var(--link-hover); }
 h1, h2 { margin: 0; }
@@ -54,7 +61,7 @@ h1, h2 { margin: 0; }
 }
 .screen { flex: 1; display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
 .screen-header {
-  padding: max(56px, env(safe-area-inset-top)) 24px 12px;
+  padding: calc(env(safe-area-inset-top) + var(--top-gap)) 24px 12px;
   display: flex; align-items: flex-end; justify-content: space-between;
 }
 .screen-header.ruled { border-bottom: 1px solid var(--rule); }
@@ -197,7 +204,7 @@ button.card:hover, button.section-btn:hover { border-color: var(--rule-strong); 
 
 /* ---- 痒み入力 ---- */
 .form-header {
-  padding: max(56px, env(safe-area-inset-top)) 20px 8px;
+  padding: calc(env(safe-area-inset-top) + var(--top-gap)) 20px 8px;
   display: flex; justify-content: space-between; align-items: center;
   border-bottom: 1px solid var(--rule);
 }

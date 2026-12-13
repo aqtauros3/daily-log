@@ -13,12 +13,13 @@ import { SettingsScreen } from './screens/SettingsScreen';
 type View = { name: 'day' | 'calendar' | 'itch' | 'memo' | 'graph' | 'settings' };
 
 const params = new URLSearchParams(location.search);
-const useSample = params.has('sample');
+// Sample data is a development aid only; it is compiled out of production builds.
+const useSample = import.meta.env.DEV && params.has('sample');
 
 export default function App() {
   const store = useRecords();
   // ?sample=1 shows the design's example data in memory without touching saved records.
-  const [sample, setSample] = useState(SAMPLE_RECORDS);
+  const [sample, setSample] = useState(import.meta.env.DEV ? SAMPLE_RECORDS : {});
   const records = useSample ? sample : store.records;
   const update = useSample
     ? (key: string, patch: object) => setSample((p) => ({ ...p, [key]: { ...p[key], ...patch } }))
