@@ -26,8 +26,8 @@ export type Tab = 'calendar' | 'memo' | 'graph' | 'settings';
 
 const TABS: { id: Tab; label: string; ready: boolean }[] = [
   { id: 'calendar', label: 'カレンダー', ready: true },
-  { id: 'memo', label: 'メモ', ready: false },
-  { id: 'graph', label: 'グラフ', ready: false },
+  { id: 'memo', label: 'メモ', ready: true },
+  { id: 'graph', label: 'グラフ', ready: true },
   { id: 'settings', label: '設定', ready: true },
 ];
 
