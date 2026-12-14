@@ -1,3 +1,10 @@
 node_modules
 dist
 *.tsbuildinfo
+
+# Exported records (personal data). Never commit them.
+daily-log-*.json
+*.daily-log.json
+backup/
+backups/
+exports/

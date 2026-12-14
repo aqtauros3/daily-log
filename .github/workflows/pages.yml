@@ -19,6 +19,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # Stop if an exported backup (personal records) was committed by mistake.
+      - name: Refuse committed backup files
+        run: |
+          found=$(git ls-files | grep -E '(^|/)daily-log-[^/]*\.json$|\.daily-log\.json$|(^|/)(backups?|exports)/' || true)
+          if [ -n "$found" ]; then echo "::error::Backup files must not be committed: $found"; exit 1; fi
+          for f in $(git ls-files '*.json'); do
+            if grep -q '"app": *"daily-log"' "$f"; then echo "::error::$f looks like an exported backup"; exit 1; fi
+          done
       - uses: actions/setup-node@v4
         with:
           node-version: 22

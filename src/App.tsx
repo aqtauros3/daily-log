@@ -67,7 +67,10 @@ export default function App() {
           onDelete={(key, id) => update(key, { memos: records[key]?.memos?.filter((m) => m.id !== id) })} />
       )}
       {view.name === 'graph' && <GraphScreen records={records} endKey={useSample ? '2026-12-03' : todayKey()} />}
-      {view.name === 'settings' && <SettingsScreen accent={accent} onAccent={setAccent} />}
+      {view.name === 'settings' && (
+        <SettingsScreen accent={accent} onAccent={setAccent} records={records}
+          onReplaceRecords={useSample ? setSample : store.replaceAll} />
+      )}
       {view.name !== 'itch' && <TabBar current={tab} onSelect={selectTab} />}
     </div>
   );
