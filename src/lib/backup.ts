@@ -1,5 +1,6 @@
-import type { DayRecord, ItchLevel, Memo, Records, SkinState } from './types';
-import { MEALS, SKIN_STATES } from './types';
+import type { DayRecord, Memo, Records } from './types';
+import { MEALS } from './types';
+import { normalizeItch } from './itch';
 import { todayKey } from './date';
 
 /**
@@ -8,7 +9,8 @@ import { todayKey } from './date';
  */
 export interface BackupFile {
   app: 'daily-log';
-  version: 1;
+  /** 1: itch was one record per day. 2: itch per time slot (朝・昼・晩). */
+  version: 1 | 2;
   exportedAt: string;
   accent?: string;
   records: Records;
@@ -31,7 +33,7 @@ export function lastExportAt(): string | null {
  * Returns false if the user cancelled the share sheet.
  */
 export async function exportBackup(records: Records, accent: string): Promise<boolean> {
-  const data: BackupFile = { app: 'daily-log', version: 1, exportedAt: new Date().toISOString(), accent, records };
+  const data: BackupFile = { app: 'daily-log', version: 2, exportedAt: new Date().toISOString(), accent, records };
   const name = backupFileName();
   const file = new File([JSON.stringify(data, null, 2)], name, { type: 'application/json' });
 
@@ -68,14 +70,8 @@ function cleanDay(raw: unknown): DayRecord {
   if (str(r.condition)) day.condition = str(r.condition);
   if (str(r.diary)) day.diary = str(r.diary);
 
-  const itch = r.itch as Record<string, unknown> | undefined;
-  if (itch && typeof itch === 'object' && [0, 1, 2, 3].includes(itch.level as number)) {
-    day.itch = {
-      level: itch.level as ItchLevel,
-      skin: Array.isArray(itch.skin) ? itch.skin.filter((s): s is SkinState => SKIN_STATES.includes(s)) : [],
-      comment: typeof itch.comment === 'string' ? itch.comment : '',
-    };
-  }
+  const itch = normalizeItch(r.itch);
+  if (itch) day.itch = itch;
 
   const w = r.workout as Record<string, unknown> | undefined;
   if (w && typeof w === 'object') {
@@ -110,7 +106,7 @@ export function parseBackup(text: string): BackupFile {
   if (!d || d.app !== 'daily-log' || typeof d.records !== 'object' || d.records === null) {
     throw new BackupError('このアプリで書き出したファイルではありません。');
   }
-  if (d.version !== 1) throw new BackupError(`対応していない形式です（version ${String(d.version)}）。`);
+  if (d.version !== 1 && d.version !== 2) throw new BackupError(`対応していない形式です（version ${String(d.version)}）。`);
 
   const records: Records = {};
   for (const [key, raw] of Object.entries(d.records)) {
@@ -118,17 +114,18 @@ export function parseBackup(text: string): BackupFile {
     const day = cleanDay(raw);
     if (Object.keys(day).length) records[key] = day;
   }
-  return { app: 'daily-log', version: 1, exportedAt: String(d.exportedAt ?? ''), accent: str(d.accent), records };
+  return { app: 'daily-log', version: 2, exportedAt: String(d.exportedAt ?? ''), accent: str(d.accent), records };
 }
 
-/** Merge: the file wins field by field for the same day; memos are combined by id. */
+/** Merge: the file wins field by field (itch: slot by slot) for the same day; memos are combined by id. */
 export function mergeRecords(current: Records, incoming: Records): Records {
   const out: Records = { ...current };
   for (const [key, day] of Object.entries(incoming)) {
     const cur = current[key] ?? {};
     const memos = [...(cur.memos ?? [])];
     for (const m of day.memos ?? []) if (!memos.some((x) => x.id === m.id)) memos.push(m);
-    out[key] = { ...cur, ...day, ...(memos.length ? { memos } : {}) };
+    const itch = cur.itch || day.itch ? { ...cur.itch, ...day.itch } : undefined;
+    out[key] = { ...cur, ...day, ...(itch ? { itch } : {}), ...(memos.length ? { memos } : {}) };
   }
   return out;
 }

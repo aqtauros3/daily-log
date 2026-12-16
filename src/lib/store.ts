@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { DayRecord, Records } from './types';
 import { ACCENTS } from './types';
+import { normalizeItch } from './itch';
 
 const RECORDS_KEY = 'daily-log:records:v1';
 const ACCENT_KEY = 'daily-log:accent';
@@ -14,9 +15,20 @@ function load<T>(key: string, fallback: T): T {
   }
 }
 
+/** Upgrade saved data from older versions (single itch record → per time slot). */
+function migrate(records: Records): Records {
+  const out: Records = {};
+  for (const [key, day] of Object.entries(records)) {
+    const { itch, ...rest } = day;
+    const norm = normalizeItch(itch);
+    out[key] = norm ? { ...rest, itch: norm } : rest;
+  }
+  return out;
+}
+
 /** Records persisted in localStorage. `update` merges a patch into one day. */
 export function useRecords() {
-  const [records, setRecords] = useState<Records>(() => load(RECORDS_KEY, {}));
+  const [records, setRecords] = useState<Records>(() => migrate(load(RECORDS_KEY, {})));
 
   useEffect(() => {
     localStorage.setItem(RECORDS_KEY, JSON.stringify(records));

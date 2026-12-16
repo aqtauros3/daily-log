@@ -1,5 +1,6 @@
 import { Pager } from '../components/ui';
 import { fromKey, kanjiDay, toKey, todayKey, wafuMonth, weekday, WEEKDAYS } from '../lib/date';
+import { itchLevel } from '../lib/itch';
 import { dayMarks } from '../lib/store';
 import type { Records } from '../lib/types';
 
@@ -69,7 +70,7 @@ export function CalendarScreen({ month, selectedKey, records, onChangeMonth, onS
         <div className="summary-stats">
           <div>体重 <b>{sel?.weight?.toFixed(1) ?? '—'}</b></div>
           <div>筋トレ <b>{workoutTotal ?? '—'}</b></div>
-          <div>痒み <b>{sel?.itch ? `${sel.itch.level}/3` : '—'}</b></div>
+          <div>痒み <b>{itchLevel(sel?.itch) != null ? `${itchLevel(sel?.itch)}/3` : '—'}</b></div>
         </div>
         <p className={`summary-diary${sel?.diary ? '' : ' empty'}`}>{sel?.diary || '日記は未記入'}</p>
       </section>

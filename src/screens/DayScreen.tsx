@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Icon, Pager, Sheet } from '../components/ui';
 import { addDays, fromKey, kanjiDay, wafuMonth, weekday } from '../lib/date';
-import type { DayRecord, MealKey, Memo, Workout } from '../lib/types';
-import { ITCH_LEVEL_LABELS, MEALS, SKIN_STATES } from '../lib/types';
+import { itchEntries } from '../lib/itch';
+import type { DayRecord, ItchSlot, MealKey, Memo, Workout } from '../lib/types';
+import { ITCH_LEVEL_LABELS, ITCH_SLOT_LABEL, MEALS } from '../lib/types';
 
 type Editor = 'basic' | 'workout' | 'meals' | 'diary' | 'memo' | null;
 
@@ -11,7 +12,7 @@ interface Props {
   record: DayRecord;
   onChangeDate: (key: string) => void;
   onUpdate: (patch: Partial<DayRecord>) => void;
-  onOpenItch: () => void;
+  onOpenItch: (slot?: ItchSlot) => void;
 }
 
 const num = (s: string) => (s.trim() === '' || Number.isNaN(Number(s)) ? undefined : Number(s));
@@ -46,24 +47,27 @@ export function DayScreen({ dateKey, record: r, onChangeDate, onUpdate, onOpenIt
           </button>
         </section>
 
-        <button type="button" className="section-btn" onClick={onOpenItch}>
+        <section className="section">
           <div className="section-head">
             <h2 className="section-title">目の周りの痒み</h2>
-            {r.itch
-              ? <span style={{ fontSize: 13 }}><b style={{ fontSize: 18, color: 'var(--accent)' }}>{r.itch.level}</b> / 3 {ITCH_LEVEL_LABELS[r.itch.level]}</span>
-              : <span className="empty" style={{ fontSize: 13 }}>未記入</span>}
+            <button type="button" className="link-btn" onClick={() => onOpenItch()}>記録する ›</button>
           </div>
-          {r.itch && (
-            <>
-              <div className="chips">
-                {SKIN_STATES.filter((s) => s !== '問題なし').map((s) => (
-                  <span key={s} className={`chip${r.itch!.skin.includes(s) ? ' on' : ''}`}>{s}</span>
+          {itchEntries(r.itch).length === 0
+            ? <button type="button" className="itch-empty" onClick={() => onOpenItch()}>未記入（朝・昼・晩それぞれ記録できます）</button>
+            : (
+              <div className="itch-rows">
+                {itchEntries(r.itch).map(([slot, rec]) => (
+                  <button key={slot} type="button" className="itch-row"
+                    onClick={() => onOpenItch(slot === 'unspecified' ? undefined : slot)}>
+                    <span className={`slot${slot === 'unspecified' ? ' wide' : ''}`}>{ITCH_SLOT_LABEL[slot]}</span>
+                    <span className="lvl"><b>{rec.level}</b> / 3 {ITCH_LEVEL_LABELS[rec.level]}</span>
+                    <span className="skin">{rec.skin.filter((x) => x !== '問題なし').join('・') || (rec.skin.includes('問題なし') ? '問題なし' : '')}</span>
+                    {rec.comment && <span className="comment">{rec.comment}</span>}
+                  </button>
                 ))}
               </div>
-              {r.itch.comment && <div className="hint">{r.itch.comment}</div>}
-            </>
-          )}
-        </button>
+            )}
+        </section>
 
         <button type="button" className="section-btn" onClick={() => setEditor('workout')}>
           <h2 className="section-title">筋トレ<span className="sub">今日の合計</span></h2>

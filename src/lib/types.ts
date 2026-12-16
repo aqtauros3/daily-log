@@ -11,6 +11,22 @@ export interface ItchRecord {
   comment: string;
 }
 
+export const ITCH_SLOTS = [
+  { key: 'morning', label: '朝' },
+  { key: 'noon', label: '昼' },
+  { key: 'night', label: '晩' },
+] as const;
+export type ItchSlot = (typeof ITCH_SLOTS)[number]['key'];
+
+/**
+ * One day's itch records by time of day. `unspecified` holds records made
+ * before time slots existed (time unknown); the user can move it to a slot.
+ */
+export type ItchDay = Partial<Record<ItchSlot | 'unspecified', ItchRecord>>;
+export const ITCH_SLOT_LABEL: Record<ItchSlot | 'unspecified', string> = {
+  morning: '朝', noon: '昼', night: '晩', unspecified: '時間帯なし',
+};
+
 export interface Workout {
   pushups?: number;
   situps?: number;
@@ -35,7 +51,7 @@ export interface Memo {
 export interface DayRecord {
   weight?: number;
   condition?: string;
-  itch?: ItchRecord;
+  itch?: ItchDay;
   workout?: Workout;
   meals?: Partial<Record<MealKey, string>>;
   diary?: string;

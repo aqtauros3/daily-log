@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { TabBar, type Tab } from './components/ui';
 import { fromKey, todayKey } from './lib/date';
 import { useAccent, useRecords } from './lib/store';
+import type { ItchSlot } from './lib/types';
 import { SAMPLE_RECORDS } from './lib/sample';
 import { CalendarScreen } from './screens/CalendarScreen';
 import { DayScreen } from './screens/DayScreen';
@@ -27,6 +28,7 @@ export default function App() {
 
   const [accent, setAccent] = useAccent();
   const [dateKey, setDateKey] = useState(() => params.get('date') ?? (useSample ? '2026-12-03' : todayKey()));
+  const [itchSlot, setItchSlot] = useState<ItchSlot | undefined>();
   const [view, setView] = useState<View>({ name: (params.get('view') as View['name']) ?? 'day' });
   const [month, setMonth] = useState(() => {
     const d = fromKey(dateKey);
@@ -52,14 +54,15 @@ export default function App() {
     <div className="app">
       {view.name === 'day' && (
         <DayScreen dateKey={dateKey} record={records[dateKey] ?? {}} onChangeDate={setDateKey}
-          onUpdate={(p) => update(dateKey, p)} onOpenItch={() => setView({ name: 'itch' })} />
+          onUpdate={(p) => update(dateKey, p)} onOpenItch={(slot) => { setItchSlot(slot); setView({ name: 'itch' }); }} />
       )}
       {view.name === 'calendar' && (
         <CalendarScreen month={month} selectedKey={dateKey} records={records}
           onChangeMonth={changeMonth} onSelect={setDateKey} onOpenDay={goDay} />
       )}
       {view.name === 'itch' && (
-        <ItchScreen dateKey={dateKey} records={records} onCancel={() => setView({ name: 'day' })}
+        <ItchScreen dateKey={dateKey} records={records} initialSlot={itchSlot} isToday={dateKey === todayKey()}
+          onCancel={() => setView({ name: 'day' })}
           onSave={(itch) => { update(dateKey, { itch }); setView({ name: 'day' }); }} />
       )}
       {view.name === 'memo' && (

@@ -340,3 +340,45 @@ button.card:hover, button.section-btn:hover { border-color: var(--rule-strong); 
 .backup-msg.ok { color: var(--dot-basic); }
 .backup-msg.error { color: var(--accent); font-weight: 500; }
 .backup .form-title { margin-bottom: 0; }
+
+/* ---- 痒み（朝・昼・晩） ---- */
+.itch-empty {
+  border: none; background: none; padding: 0; min-height: 32px; text-align: left;
+  font-size: 13px; color: var(--ink-empty);
+}
+.itch-rows { display: flex; flex-direction: column; }
+.itch-row {
+  border: none; background: none; padding: 6px 0; min-height: 40px; text-align: left;
+  display: grid; grid-template-columns: 2.2em auto 1fr; column-gap: 10px; align-items: baseline; font-size: 13px;
+}
+.itch-row + .itch-row { border-top: 1px dashed var(--rule-soft); }
+.itch-row .slot { font-family: var(--font-serif); font-weight: 700; font-size: 14px; color: var(--ink-muted); }
+.itch-row .slot.wide { grid-column: 1 / -1; font-size: 11px; font-family: var(--font-sans); font-weight: 400; }
+.itch-row .lvl b { font-size: 18px; color: var(--accent); }
+.itch-row .skin { color: var(--ink-muted); font-size: 12px; }
+.itch-row .comment { grid-column: 2 / -1; font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+.itch-row:hover .slot:not(.wide) { color: var(--accent); }
+
+.slot-tabs {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--rule-strong); border-radius: 10px; overflow: hidden;
+}
+.slot-tabs button {
+  min-height: 44px; border: none; background: transparent; font-family: var(--font-serif);
+  font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.slot-tabs button + button { border-left: 1px solid var(--rule-strong); }
+.slot-tabs button[aria-pressed='true'] { background: var(--accent); color: #fff; }
+.slot-tabs .mark { width: 6px; height: 6px; border-radius: 3px; background: var(--accent); }
+.slot-tabs button[aria-pressed='true'] .mark { background: #fff; }
+.legacy-note {
+  background: var(--paper-raised); border: 1px solid var(--rule-soft); border-radius: 10px;
+  padding: 10px 12px; font-size: 13px; line-height: 1.6; display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center;
+}
+.legacy-note p { margin: 0; width: 100%; }
+.legacy-note .chip-btn { min-height: 36px; }
+.clear-btn { align-self: flex-start; }
+.chart-group { display: flex; flex-direction: column; }
+.chart-filter { display: flex; gap: 6px; order: -1; justify-content: flex-end; margin-bottom: -4px; padding-top: 12px; border-top: 1px solid var(--rule); }
+.chart-group .chart { border-top: none; padding-top: 4px; }
+.chip-btn.small { min-height: 32px; padding: 0 12px; font-size: 12px; }
