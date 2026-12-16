@@ -67,6 +67,7 @@ function cleanDay(raw: unknown): DayRecord {
   const r = raw as Record<string, unknown>;
   const day: DayRecord = {};
   if (num(r.weight) != null) day.weight = num(r.weight);
+  if (day.weight != null && typeof r.weightTime === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(r.weightTime)) day.weightTime = r.weightTime;
   if (str(r.condition)) day.condition = str(r.condition);
   if (str(r.diary)) day.diary = str(r.diary);
 

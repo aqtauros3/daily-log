@@ -50,6 +50,8 @@ export interface Memo {
 /** One day's record. Every field is optional: an empty day is `{}`. */
 export interface DayRecord {
   weight?: number;
+  /** When the weight was measured, "HH:MM". */
+  weightTime?: string;
   condition?: string;
   itch?: ItchDay;
   workout?: Workout;

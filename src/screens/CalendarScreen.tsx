@@ -68,7 +68,7 @@ export function CalendarScreen({ month, selectedKey, records, onChangeMonth, onS
           <button type="button" className="link-btn" onClick={() => onOpenDay(selectedKey)}>開く ›</button>
         </div>
         <div className="summary-stats">
-          <div>体重 <b>{sel?.weight?.toFixed(1) ?? '—'}</b></div>
+          <div>体重 <b>{sel?.weight?.toFixed(1) ?? '—'}</b>{sel?.weightTime && <span className="muted"> {sel.weightTime.replace(/^0(\d)/, '$1')}</span>}</div>
           <div>筋トレ <b>{workoutTotal ?? '—'}</b></div>
           <div>痒み <b>{itchLevel(sel?.itch) != null ? `${itchLevel(sel?.itch)}/3` : '—'}</b></div>
         </div>

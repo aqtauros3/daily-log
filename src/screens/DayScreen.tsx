@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Icon, Pager, Sheet } from '../components/ui';
-import { addDays, fromKey, kanjiDay, wafuMonth, weekday } from '../lib/date';
+import { Icon, nowTime, Pager, Sheet, TimeSelect } from '../components/ui';
+import { addDays, fromKey, kanjiDay, todayKey, wafuMonth, weekday } from '../lib/date';
 import { itchEntries } from '../lib/itch';
 import type { DayRecord, ItchSlot, MealKey, Memo, Workout } from '../lib/types';
 import { ITCH_LEVEL_LABELS, ITCH_SLOT_LABEL, MEALS } from '../lib/types';
@@ -15,6 +15,8 @@ interface Props {
   onOpenItch: (slot?: ItchSlot) => void;
 }
 
+/** "07:30" → "7:30" */
+const fmtTime = (t: string) => t.replace(/^0(\d)/, '$1');
 const num = (s: string) => (s.trim() === '' || Number.isNaN(Number(s)) ? undefined : Number(s));
 
 export function DayScreen({ dateKey, record: r, onChangeDate, onUpdate, onOpenItch }: Props) {
@@ -38,7 +40,10 @@ export function DayScreen({ dateKey, record: r, onChangeDate, onUpdate, onOpenIt
           <button type="button" className="card" onClick={() => setEditor('basic')}>
             <div className="card-label">体重</div>
             {r.weight != null
-              ? <div className="card-value">{r.weight.toFixed(1)}<small>kg</small></div>
+              ? <>
+                <div className="card-value">{r.weight.toFixed(1)}<small>kg</small></div>
+                {r.weightTime && <div className="card-sub">{fmtTime(r.weightTime)} 計測</div>}
+              </>
               : <div className="card-value empty">—</div>}
           </button>
           <button type="button" className="card" onClick={() => setEditor('basic')}>
@@ -111,7 +116,7 @@ export function DayScreen({ dateKey, record: r, onChangeDate, onUpdate, onOpenIt
         <Icon name="plus" size={26} />
       </button>
 
-      {editor === 'basic' && <BasicEditor r={r} onCancel={close} onSave={(p) => { onUpdate(p); close(); }} />}
+      {editor === 'basic' && <BasicEditor r={r} isToday={dateKey === todayKey()} onCancel={close} onSave={(p) => { onUpdate(p); close(); }} />}
       {editor === 'workout' && <WorkoutEditor w={r.workout ?? {}} onCancel={close} onSave={(workout) => { onUpdate({ workout }); close(); }} />}
       {editor === 'meals' && <MealsEditor meals={r.meals ?? {}} onCancel={close} onSave={(meals) => { onUpdate({ meals }); close(); }} />}
       {editor === 'diary' && <DiaryEditor text={r.diary ?? ''} onCancel={close} onSave={(diary) => { onUpdate({ diary: diary || undefined }); close(); }} />}
@@ -120,14 +125,21 @@ export function DayScreen({ dateKey, record: r, onChangeDate, onUpdate, onOpenIt
   );
 }
 
-function BasicEditor({ r, onCancel, onSave }: { r: DayRecord; onCancel: () => void; onSave: (p: Partial<DayRecord>) => void }) {
+function BasicEditor({ r, isToday, onCancel, onSave }: { r: DayRecord; isToday: boolean; onCancel: () => void; onSave: (p: Partial<DayRecord>) => void }) {
   const [weight, setWeight] = useState(r.weight?.toString() ?? '');
+  // Today's new entry starts at the current time; past days start unset.
+  const [time, setTime] = useState(r.weightTime ?? (isToday && r.weight == null ? nowTime() : ''));
   const [condition, setCondition] = useState(r.condition ?? '');
+  const save = () => {
+    const w = num(weight);
+    onSave({ weight: w, weightTime: w != null && time ? time : undefined, condition: condition.trim() || undefined });
+  };
   return (
-    <Sheet title="体重・体調" onCancel={onCancel} onSave={() => onSave({ weight: num(weight), condition: condition.trim() || undefined })}>
+    <Sheet title="体重・体調" onCancel={onCancel} onSave={save}>
       <label className="field">体重（kg）
         <input className="input" inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} placeholder="62.4" />
       </label>
+      <TimeSelect label="計測した時刻" value={time} onChange={setTime} />
       <label className="field">体調メモ
         <textarea className="textarea" rows={3} value={condition} onChange={(e) => setCondition(e.target.value)} />
       </label>
